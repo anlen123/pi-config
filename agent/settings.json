@@ -1,37 +1,37 @@
 {
-  "lastChangelogVersion": "1.1.0",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "quietStartup": false,
   "packages": [
-    "npm:pi-mcp-adapter",
     "npm:pi-web-access",
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:pi-subagents",
     "npm:@juicesharp/rpiv-todo",
     "npm:pi-lens",
-    {
-      "source": "npm:pi-background-tasks",
-      "extensions": []
-    },
     "npm:context-mode",
-    {
-      "source": "npm:pi-goal-x",
-      "extensions": []
-    },
     "npm:@plannotator/pi-extension",
     "npm:@akagilnc/pi-workflow-roles",
     "npm:@ff-labs/pi-fff",
     "npm:@narumitw/pi-btw",
     "../../../usr/lib/node_modules/@jmfederico/pi-web/dist/pi-packages/relays",
-    "git:github.com/NVlabs/SoL-Pi",
-    "npm:@narumitw/pi-goal",
-    "git:github.com/zhaoxuya520/reverse-skill@cab634bd855fc287f6e420c1f36fd1a6b9245960"
+    "npm:@narumitw/pi-goal"
   ],
-  "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.1-sol",
+  "defaultProvider": "openrouter",
+  "defaultModel": "deepseek/deepseek-v4.1-flash-1017",
   "defaultThinkingLevel": "xhigh",
-  "hideThinkingBlock": false,
-  "extensions": [
-    "-builtin:mcp"
-  ]
+  "hideThinkingBlock": true,
+  "extensions": [],
+  "deviceId": "4768baee-74fc-4a05-86e1-1cb0cedf1c31",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.65.0",
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.12"
+  },
+  "subagents": {
+    "maxActiveAsyncRunsPerSession": 4,
+    "maxSubagentSpawnsPerSession": 80,
+    "globalConcurrencyLimit": 6
+  }
 }
