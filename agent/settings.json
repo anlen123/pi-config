@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.10.0",
   "theme": "dark",
   "quietStartup": false,
   "packages": [
@@ -10,14 +10,14 @@
     "npm:pi-lens",
     "npm:context-mode",
     "npm:@plannotator/pi-extension",
-    "npm:@akagilnc/pi-workflow-roles",
     "npm:@ff-labs/pi-fff",
     "npm:@narumitw/pi-btw",
     "../../../usr/lib/node_modules/@jmfederico/pi-web/dist/pi-packages/relays",
-    "npm:@narumitw/pi-goal"
+    "npm:@narumitw/pi-goal",
+    "npm:pi-hermes-memory"
   ],
   "defaultProvider": "openrouter",
-  "defaultModel": "deepseek/deepseek-v4.1-flash-1017",
+  "defaultModel": "deepseek/deepseek-v4.1-flash-1214",
   "defaultThinkingLevel": "xhigh",
   "hideThinkingBlock": true,
   "extensions": [],
@@ -25,13 +25,70 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.5.3",
-    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.65.0",
-    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.55.12"
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.1",
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.67.2",
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.58.1"
   },
   "subagents": {
     "maxActiveAsyncRunsPerSession": 4,
     "maxSubagentSpawnsPerSession": 80,
-    "globalConcurrencyLimit": 6
-  }
+    "globalConcurrencyLimit": 6,
+    "agentOverrides": {
+      "agy": {
+        "description": "只读调研：使用 Antigravity 联网查资料、翻译或提供润色建议，不修改文件。"
+      },
+      "agy-writer": {
+        "description": "文档编辑：仅在干净的独立 Git worktree 中修改文档。"
+      },
+      "qoder": {
+        "description": "只读审查：使用 Qoder 检查代码缺陷、辨别误报、评估方案并给出修改建议。"
+      },
+      "qoder-writer": {
+        "description": "代码实现与自测：仅在干净的独立 Git worktree 中执行。"
+      },
+      "git-commit-push": {
+        "description": "提交与推送：检查 Git 改动，仅暂存指定内容，优先用中文提交并推送当前分支。不改源码，不强制推送。"
+      },
+      "delegate": {
+        "description": "轻量委派：沿用主会话的模型，不预读文件。"
+      },
+      "evidence-auditor": {
+        "description": "证据核查：独立核对引用来源，判断关键研究结论是否有据可依。"
+      },
+      "oracle": {
+        "description": "决策复核：结合完整上下文检查新方案是否偏离既定目标、约束和已有决定。"
+      },
+      "researcher": {
+        "description": "联网调研：搜索资料、评估来源，整理成聚焦问题的简报。"
+      },
+      "reviewer": {
+        "description": "综合评审：审查代码改动、计划和方案，评估代码库质量，核实合并请求和问题报告。"
+      },
+      "scout": {
+        "description": "代码探索：快速定位相关文件和关键逻辑，整理摘要供后续任务使用。"
+      },
+      "worker": {
+        "description": "任务执行：负责常规实现工作，也可接手经批准的 oracle 交接任务。"
+      },
+      "claude-code": {
+        "description": "只读分析：通过本机 Claude Code 命令行工具进行分析，不修改文件。需在本机登录，并确认用户设置和钩子可信。"
+      },
+      "claude-code-writer": {
+        "description": "可写执行：通过本机 Claude Code 命令行工具执行任务，可修改工作区文件。需在本机登录，并确认用户设置和钩子可信。"
+      },
+      "codex-exec": {
+        "description": "只读分析：通过本机 Codex 命令行工具进行单次分析，不修改文件。"
+      },
+      "codex-exec-writer": {
+        "description": "可写执行：通过本机 Codex 命令行工具执行单次任务，可修改工作区文件。"
+      },
+      "cursor-agent": {
+        "description": "只读分析：通过本机 Cursor 命令行工具进行单次分析，不修改文件。"
+      },
+      "cursor-agent-writer": {
+        "description": "可写执行：通过本机 Cursor 命令行工具执行单次任务，可修改工作区文件。"
+      }
+    }
+  },
+  "radiusIntroShown": true
 }
