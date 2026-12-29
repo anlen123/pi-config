@@ -5,3 +5,19 @@
 /agent/fff
 /agent/trust.json
 /agent/missions
+
+# 本地运行时数据、私有备份与状态
+/agent/mcp-auth.json
+/agent/crashes.json
+/agent/.pi-hermes-locks.sqlite*
+/agent/agent.db-shm
+/agent/agent.db-wal
+/agent/backups/
+/agent/pi-hermes-memory/
+/agent/projects-memory/
+/agent/pi-web-access/
+/agent/*.bak*
+/agent/*.backup*
+/agent/*.before-*
+/model-backup.*/
+/agent/extensions/vim-mode/state.json
