@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="340" viewBox="0 0 1100 340" role="img" aria-label="通知类插件示例">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      .sans { font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, 'Segoe UI', sans-serif; }
+    </style>
+  </defs>
+  <rect width="1100" height="340" rx="18" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="1099" height="339" rx="17.5" fill="none" stroke="#2a3340"/>
+
+  <text x="48" y="48" class="sans" font-size="20" font-weight="700" fill="#e6edf3">通知类插件：把结果推送到手机与桌面</text>
+  <text x="1052" y="48" text-anchor="end" class="sans" font-size="13" fill="#8b949e">wx-notify · win-notify · codex-quota-notify</text>
+
+  <!-- left: trigger -->
+  <rect x="48" y="86" width="270" height="200" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="72" y="120" class="sans" font-size="14" font-weight="700" fill="#e6edf3">Pi 会话事件</text>
+  <g class="sans" font-size="13" fill="#c9d1d9">
+    <text x="72" y="154">✓ 回复完成</text>
+    <text x="72" y="182">◐ 等待用户选择 / 授权</text>
+    <text x="72" y="210">⚡ 断流自动续接</text>
+    <text x="72" y="238">⏱ Codex 5h 额度恢复</text>
+  </g>
+
+  <!-- arrows -->
+  <path d="M334 186 H390" stroke="#58a6ff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M382 178 L394 186 L382 194" fill="none" stroke="#58a6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- middle: extensions -->
+  <rect x="410" y="86" width="270" height="200" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="434" y="120" class="sans" font-size="14" font-weight="700" fill="#e6edf3">本地扩展</text>
+  <g class="sans" font-size="13">
+    <text x="434" y="154" fill="#7ee787">wx-notify</text>
+    <text x="434" y="182" fill="#79c0ff">win-notify</text>
+    <text x="434" y="210" fill="#d2a8ff">codex-quota-notify</text>
+    <text x="434" y="238" fill="#ffa657">auto-continue</text>
+  </g>
+
+  <!-- arrow -->
+  <path d="M696 186 H752" stroke="#58a6ff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M744 178 L756 186 L744 194" fill="none" stroke="#58a6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- right: outputs -->
+  <rect x="772" y="86" width="280" height="200" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="796" y="120" class="sans" font-size="14" font-weight="700" fill="#e6edf3">通知出口</text>
+  <rect x="796" y="138" width="232" height="52" rx="9" fill="#0b0f14" stroke="#30363d"/>
+  <text x="812" y="160" class="sans" font-size="13" fill="#e6edf3">微信消息</text>
+  <text x="812" y="178" class="mono" font-size="11" fill="#8b949e">[Pi][已完成] 更新 README</text>
+  <rect x="796" y="202" width="232" height="52" rx="9" fill="#0b0f14" stroke="#30363d"/>
+  <text x="812" y="224" class="sans" font-size="13" fill="#e6edf3">Windows Toast</text>
+  <text x="812" y="242" class="mono" font-size="11" fill="#8b949e">Pi · 需要你的输入</text>
+
+  <text x="48" y="316" class="sans" font-size="13" fill="#8b949e">只推送会话标识与必要摘要，不发送选项、工具参数或完整聊天记录</text>
+</svg>

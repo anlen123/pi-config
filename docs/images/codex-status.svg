@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-label="codex-status Codex 额度与 Token 状态栏示例">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      .sans { font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, 'Segoe UI', sans-serif; }
+    </style>
+  </defs>
+  <rect width="1200" height="280" rx="18" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="1199" height="279" rx="17.5" fill="none" stroke="#2a3340"/>
+
+  <text x="48" y="52" class="sans" font-size="20" font-weight="700" fill="#e6edf3">codex-status：Codex 额度与 Token</text>
+  <text x="1152" y="52" text-anchor="end" class="sans" font-size="13" fill="#8b949e">使用 openai-codex 模型时显示</text>
+
+  <rect x="48" y="82" width="1104" height="72" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="72" y="124" class="mono" font-size="16" fill="#c9d1d9">
+    <tspan fill="#8b949e">(openai-codex)</tspan> gpt-6.1-sol
+    <tspan fill="#8b949e"> • xhigh · </tspan>
+    <tspan fill="#7ee787">5h剩余 72%（7%）</tspan>
+    <tspan fill="#8b949e"> · </tspan>
+    <tspan fill="#79c0ff">周剩余 87%（3%）</tspan>
+    <tspan fill="#8b949e"> · </tspan>
+    <tspan fill="#d2a8ff">Token 3.05M（1M）</tspan>
+  </text>
+
+  <!-- 5h bar -->
+  <text x="72" y="198" class="sans" font-size="13" fill="#8b949e">5h 剩余</text>
+  <rect x="150" y="184" width="380" height="16" rx="5" fill="#2E3440"/>
+  <rect x="150" y="184" width="274" height="16" rx="5" fill="#3fb950"/>
+  <text x="550" y="197" class="mono" font-size="13" fill="#7ee787">72%</text>
+
+  <!-- week bar -->
+  <text x="640" y="198" class="sans" font-size="13" fill="#8b949e">周剩余</text>
+  <rect x="720" y="184" width="380" height="16" rx="5" fill="#2E3440"/>
+  <rect x="720" y="184" width="331" height="16" rx="5" fill="#58a6ff"/>
+  <text x="1120" y="197" class="mono" font-size="13" fill="#79c0ff">87%</text>
+
+  <text x="48" y="250" class="sans" font-size="13" fill="#8b949e">括号内为最近一次完整对话的额度百分点 / Token 增量消耗；≤25% 变黄，≤10% 变红</text>
+</svg>

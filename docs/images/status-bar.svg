@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Pi 底部状态栏插件组合示例">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="ctxfill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22305F"/>
+      <stop offset="0.35" stop-color="#2B3D78"/>
+      <stop offset="0.6" stop-color="#344A92"/>
+      <stop offset="0.82" stop-color="#4D6BFE"/>
+      <stop offset="1" stop-color="#5A7CFF"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      .sans { font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, 'Segoe UI', sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="340" rx="18" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1199" height="339" rx="17.5" fill="none" stroke="#2a3340"/>
+
+  <rect x="1" y="1" width="1198" height="38" rx="17" fill="#161b22"/>
+  <circle cx="24" cy="20" r="5" fill="#ff5f57"/>
+  <circle cx="42" cy="20" r="5" fill="#febc2e"/>
+  <circle cx="60" cy="20" r="5" fill="#28c840"/>
+  <text x="84" y="25" class="mono" font-size="13" fill="#8b949e">pi · ~/.pi/agent</text>
+
+  <!-- 目录行 -->
+  <text x="48" y="86" class="mono" font-size="16" fill="#c9d1d9">~/my_project/rename-show-ll <tspan fill="#8b949e">(master)</tspan></text>
+
+  <!-- 统计行：footer-zh 中文化 -->
+  <text x="48" y="128" class="mono" font-size="17" fill="#e6edf3">
+    <tspan fill="#7ee787">输入48k</tspan>
+    <tspan fill="#6e7681">  </tspan>
+    <tspan fill="#79c0ff">输出5.7k</tspan>
+    <tspan fill="#6e7681">  </tspan>
+    <tspan fill="#d2a8ff">缓存读719k</tspan>
+    <tspan fill="#6e7681">  </tspan>
+    <tspan fill="#ffa657">缓存命中97.6%</tspan>
+    <tspan fill="#6e7681">  </tspan>
+    <tspan fill="#f2cc60">费用$0.013</tspan>
+    <tspan fill="#6e7681">  </tspan>
+    <tspan fill="#e6edf3">上下文17.7%/256k（自动）</tspan>
+  </text>
+  <text x="1152" y="128" text-anchor="end" class="mono" font-size="16" fill="#8b949e">(magpie) DeepSeek V4.1 Flash</text>
+
+  <!-- 插件状态行 -->
+  <text x="48" y="166" class="mono" font-size="15" fill="#8b949e">
+    <tspan fill="#c9d1d9">维护：记忆整理 0/29</tspan>
+    <tspan fill="#484f58">  ·  </tspan>
+    <tspan fill="#8b949e">LSP 未激活</tspan>
+    <tspan fill="#484f58">  ·  </tspan>
+    <tspan fill="#c9d1d9">本次耗时 1:05</tspan>
+  </text>
+
+  <!-- context-bar 进度条 -->
+  <rect x="48" y="194" width="1104" height="28" rx="7" fill="#2E3440"/>
+  <rect x="48" y="194" width="235" height="28" rx="7" fill="url(#ctxfill)"/>
+  <text x="1136" y="214" text-anchor="end" class="mono" font-size="15" fill="#c9d1d9">106k/500k 21.3%</text>
+
+  <!-- 图例 -->
+  <g class="sans" font-size="13">
+    <rect x="48" y="258" width="205" height="52" rx="10" fill="#161b22" stroke="#30363d"/>
+    <text x="64" y="280" fill="#e6edf3" font-weight="600">footer-zh</text>
+    <text x="64" y="298" fill="#8b949e">状态栏中文化</text>
+
+    <rect x="265" y="258" width="205" height="52" rx="10" fill="#161b22" stroke="#30363d"/>
+    <text x="281" y="280" fill="#e6edf3" font-weight="600">context-bar</text>
+    <text x="281" y="298" fill="#8b949e">上下文进度条</text>
+
+    <rect x="482" y="258" width="205" height="52" rx="10" fill="#161b22" stroke="#30363d"/>
+    <text x="498" y="280" fill="#e6edf3" font-weight="600">dialogue-timer</text>
+    <text x="498" y="298" fill="#8b949e">完整对话耗时</text>
+
+    <rect x="699" y="258" width="205" height="52" rx="10" fill="#161b22" stroke="#30363d"/>
+    <text x="715" y="280" fill="#e6edf3" font-weight="600">pi-hermes-memory</text>
+    <text x="715" y="298" fill="#8b949e">记忆维护状态</text>
+
+    <rect x="916" y="258" width="236" height="52" rx="10" fill="#161b22" stroke="#30363d"/>
+    <text x="932" y="280" fill="#e6edf3" font-weight="600">pi-lens</text>
+    <text x="932" y="298" fill="#8b949e">LSP 状态</text>
+  </g>
+</svg>

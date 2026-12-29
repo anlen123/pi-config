@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" role="img" aria-label="prompt-snippets 提示片段菜单示例">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      .sans { font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, 'Segoe UI', sans-serif; }
+    </style>
+  </defs>
+  <rect width="1100" height="420" rx="18" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="1099" height="419" rx="17.5" fill="none" stroke="#2a3340"/>
+
+  <text x="48" y="48" class="sans" font-size="20" font-weight="700" fill="#e6edf3">prompt-snippets：提示片段开关</text>
+  <text x="1052" y="48" text-anchor="end" class="sans" font-size="13" fill="#8b949e">alt+k 或 /snippets 打开</text>
+
+  <!-- menu -->
+  <rect x="48" y="76" width="480" height="224" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="72" y="108" class="sans" font-size="15" font-weight="700" fill="#e6edf3">Prompt snippets</text>
+  <g class="sans" font-size="14">
+    <rect x="72" y="124" width="432" height="34" rx="7" fill="#1f6feb" fill-opacity="0.16"/>
+    <text x="88" y="146" fill="#e6edf3">[ ] add-provider</text>
+    <text x="488" y="146" text-anchor="end" fill="#8b949e" font-size="12">prepend</text>
+    <text x="88" y="180" fill="#e6edf3">[x] verify-not-assume</text>
+    <text x="488" y="180" text-anchor="end" fill="#7ee787" font-size="12">append</text>
+    <text x="88" y="214" fill="#e6edf3">[ ] git-commit</text>
+    <text x="488" y="214" text-anchor="end" fill="#8b949e" font-size="12">append</text>
+    <text x="88" y="248" fill="#e6edf3">[ ] diagnose-report</text>
+    <text x="488" y="248" text-anchor="end" fill="#8b949e" font-size="12">append</text>
+    <text x="88" y="282" fill="#e6edf3">[ ] session-kickoff</text>
+    <text x="488" y="282" text-anchor="end" fill="#8b949e" font-size="12">prepend</text>
+  </g>
+
+  <!-- preview -->
+  <rect x="552" y="76" width="500" height="224" rx="12" fill="#161b22" stroke="#30363d"/>
+  <text x="576" y="108" class="sans" font-size="13" fill="#58a6ff">Preview: verify-not-assume</text>
+  <g class="sans" font-size="14" fill="#c9d1d9">
+    <text x="576" y="146">验证结论前先实际运行命令或读取文件；</text>
+    <text x="576" y="174">不要仅凭记忆断言“已验证”。</text>
+    <text x="576" y="216" fill="#8b949e" font-size="12">放置位置：append（追加到用户消息末尾）</text>
+    <text x="576" y="242" fill="#8b949e" font-size="12">发送时合并：prepend → 用户文本 → append</text>
+  </g>
+
+  <!-- widget above editor -->
+  <rect x="48" y="326" width="1004" height="56" rx="10" fill="#0b0f14" stroke="#30363d"/>
+  <text x="72" y="348" class="sans" font-size="12" fill="#58a6ff">↑ prepend: session-kickoff</text>
+  <text x="72" y="368" class="sans" font-size="12" fill="#f2cc60">↓ append: verify-not-assume</text>
+  <text x="1028" y="360" text-anchor="end" class="mono" font-size="12" fill="#8b949e">Enter 应用</text>
+</svg>

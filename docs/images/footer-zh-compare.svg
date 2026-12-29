@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="footer-zh 中文化前后对比">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, Menlo, monospace; }
+      .sans { font-family: 'Noto Sans CJK SC', 'Microsoft YaHei', -apple-system, 'Segoe UI', sans-serif; }
+    </style>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="17.5" fill="none" stroke="#2a3340"/>
+
+  <text x="48" y="52" class="sans" font-size="20" font-weight="700" fill="#e6edf3">footer-zh：底部统计行中文化</text>
+  <text x="1152" y="52" text-anchor="end" class="sans" font-size="13" fill="#8b949e">英文缩写 → 中文标签</text>
+
+  <!-- before -->
+  <rect x="48" y="86" width="500" height="150" rx="12" fill="#161b22" stroke="#f85149" stroke-opacity="0.55"/>
+  <text x="70" y="118" class="sans" font-size="13" fill="#f85149" font-weight="600">之前</text>
+  <text x="70" y="160" class="mono" font-size="15" fill="#c9d1d9">↑48k ↓5.7k R719k CH97.6%</text>
+  <text x="70" y="190" class="mono" font-size="15" fill="#c9d1d9">$0.013 17.7%/256k (auto)</text>
+
+  <!-- arrow -->
+  <path d="M568 161 H628" stroke="#58a6ff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M620 153 L632 161 L620 169" fill="none" stroke="#58a6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- after -->
+  <rect x="652" y="86" width="500" height="150" rx="12" fill="#161b22" stroke="#3fb950" stroke-opacity="0.55"/>
+  <text x="674" y="118" class="sans" font-size="13" fill="#3fb950" font-weight="600">之后</text>
+  <text x="674" y="158" class="mono" font-size="14" fill="#e6edf3">
+    <tspan fill="#7ee787">输入48k</tspan>
+    <tspan fill="#79c0ff"> 输出5.7k</tspan>
+    <tspan fill="#d2a8ff"> 缓存读719k</tspan>
+  </text>
+  <text x="674" y="184" class="mono" font-size="14" fill="#e6edf3">
+    <tspan fill="#ffa657">缓存命中97.6%</tspan>
+    <tspan fill="#f2cc60"> 费用$0.013</tspan>
+  </text>
+  <text x="674" y="210" class="mono" font-size="14" fill="#e6edf3">上下文17.7%/256k（自动）</text>
+
+  <text x="48" y="272" class="sans" font-size="13" fill="#8b949e">同时翻译：维护：记忆整理 0/29 · LSP 未激活 · LSP 已激活：go · 原因：超时</text>
+</svg>
