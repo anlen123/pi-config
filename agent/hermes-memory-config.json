@@ -1,4 +1,4 @@
 {
-  "llmModelOverride": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+  "llmModelOverride": "magpie/auto/deepseek-v4.1-flash-1214",
   "llmThinkingOverride": "off"
 }

@@ -1,476 +1,956 @@
 {
   "providers": {
-    "deepseek": {
+    "magpie": {
+      "api": "openai-completions",
+      "apiKey": "magpie",
+      "baseUrl": "http://127.0.0.1:3425/v1",
       "compat": {
-        "supportsLongCacheRetention": true,
         "sendSessionAffinityHeaders": true
-      }
-    },
-    "aihub": {
-      "name": "AIHub",
-      "baseUrl": "https://aihub.dog/v1",
-      "api": "openai-completions",
-      "apiKey": "placeholder",
+      },
       "models": [
         {
-          "id": "gpt-5.2",
-          "name": "GPT 5.2",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.4,
+            "cacheWrite": 10,
+            "input": 8,
+            "output": 40
+          },
+          "id": "auto/gpt-6.3-astra",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 128000,
+          "name": "GPT-6.3 Astra · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-5.2-2025-12-11",
-          "name": "GPT 5.2 (2025-12-11)",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.003,
+            "cacheWrite": 0,
+            "input": 0.15,
+            "output": 0.6
+          },
+          "id": "auto/deepseek-v4.1-flash-1214",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 256000,
+          "name": "DeepSeek V4.1 Flash 1214 · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
         },
         {
-          "id": "gpt-5.2-chat-latest",
-          "name": "GPT 5.2 Chat Latest",
-          "reasoning": false,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.1,
+            "cacheWrite": 2.5,
+            "input": 2,
+            "output": 10
+          },
+          "id": "auto/gpt-6.2-sol",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 128000,
+          "name": "GPT-6.2 Sol · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-5.2-pro",
-          "name": "GPT 5.2 Pro",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.03436,
+            "cacheWrite": 0,
+            "input": 0.11952,
+            "output": 0.41831
+          },
+          "id": "auto/glm-5.3-flash",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 131072,
+          "name": "GLM-5.3-Flash · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": null,
+            "max": "max",
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
         },
         {
-          "id": "gpt-5.2-pro-2025-12-11",
-          "name": "GPT 5.2 Pro (2025-12-11)",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.006,
+            "cacheWrite": 0.3,
+            "input": 0.3,
+            "output": 1.2
+          },
+          "id": "auto/kimi-k3.2-flash",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 256000,
+          "name": "Kimi K3.2 Flash · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
         },
         {
-          "id": "gpt-5.3-codex-spark",
-          "name": "GPT 5.3 Codex Spark",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.071,
+            "cacheWrite": 1.767,
+            "input": 1.413,
+            "output": 4.24
+          },
+          "id": "auto/qwen4-max",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 131072,
+          "name": "Qwen4 Max · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
         },
         {
-          "id": "gpt-5.4",
-          "name": "GPT 5.4",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.075,
+            "cacheWrite": 0,
+            "input": 1.5,
+            "output": 7.5
+          },
+          "id": "auto/gemini-helium",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 65536,
+          "name": "Gemini Helium · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-5.4-2026-03-05",
-          "name": "GPT 5.4 (2026-03-05)",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "id": "auto/qwen3.8-max",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 131072,
+          "name": "Qwen3.8 Max · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": null,
+            "low": "low",
+            "max": null,
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-5.4-mini",
-          "name": "GPT 5.4 Mini",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.05,
+            "cacheWrite": 0,
+            "input": 0.8,
+            "output": 3.1
+          },
+          "id": "auto/minimax-m4",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 100000,
+          "name": "MiniMax-M4 · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
         },
         {
-          "id": "gpt-5.5",
-          "name": "GPT 5.5",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0.02,
+            "output": 0.15
+          },
+          "id": "auto/qwen4-35b-a3b",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 65536,
+          "name": "Qwen4 35B A3B · routing group",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": null,
+            "minimal": null,
+            "off": "none",
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-5.6",
-          "name": "GPT 5.6",
-          "reasoning": true,
+          "api": "openai-responses",
+          "compat": {
+            "supportsOpenAIGrammarTools": true,
+            "supportsStrictMode": true
+          },
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.4,
+            "cacheWrite": 10,
+            "input": 8,
+            "output": 40
+          },
+          "id": "codex/gpt-6.3-astra",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 128000,
+          "name": "GPT-6.3 Astra · ChatGPT",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-5.6-sol",
-          "name": "GPT 5.6 Sol",
-          "reasoning": true,
+          "api": "openai-responses",
+          "compat": {
+            "supportsOpenAIGrammarTools": true,
+            "supportsStrictMode": true
+          },
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.1,
+            "cacheWrite": 2.5,
+            "input": 2,
+            "output": 10
+          },
+          "id": "codex/gpt-6.2-sol",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 128000,
+          "name": "GPT-6.2 Sol · ChatGPT",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-5.6-terra",
-          "name": "GPT 5.6 Terra",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.1,
+            "cacheWrite": 2.5,
+            "input": 2,
+            "output": 10
+          },
+          "id": "8w8/gpt-6.2-sol",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 128000,
+          "name": "GPT-6.2 Sol · 8w8",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-6-astra",
-          "name": "GPT 6 Astra",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.4,
+            "cacheWrite": 10,
+            "input": 8,
+            "output": 40
+          },
+          "id": "8w8/gpt-6.3-astra",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 128000,
+          "name": "GPT-6.3 Astra · 8w8",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-6-sol",
-          "name": "GPT 6 Sol",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.018,
+            "cacheWrite": 0,
+            "input": 0.02,
+            "output": 0.1
+          },
+          "id": "openrouter/deepseek/deepseek-v4.1-flash-1214",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        }
-      ]
-    },
-    "fluxionai": {
-      "name": "FluxionAI",
-      "baseUrl": "https://fluxionai.space/v1",
-      "api": "openai-completions",
-      "apiKey": "placeholder",
-      "models": [
-        {
-          "id": "gpt-5.6-sol",
-          "name": "GPT 5.6 Sol",
+          "maxTokens": 256000,
+          "name": "DeepSeek V4.1 Flash 1214 · OpenRouter",
           "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": null,
+            "minimal": null,
+            "off": "none",
+            "xhigh": null
+          }
         },
         {
-          "id": "gpt-5.6-terra",
-          "name": "GPT 5.6 Terra",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.015,
+            "cacheWrite": 0,
+            "input": 0.075,
+            "output": 0.25
+          },
+          "id": "openrouter/z-ai/glm-5.3-flash",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 131072,
+          "name": "GLM-5.3-Flash · OpenRouter",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
         },
         {
-          "id": "gpt-6-astra",
-          "name": "GPT 6 Astra",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.006,
+            "cacheWrite": 0,
+            "input": 0.3,
+            "output": 1.2
+          },
+          "id": "openrouter/moonshotai/kimi-k3.2-flash",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 256000,
+          "name": "Kimi K3.2 Flash · OpenRouter",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
         },
         {
-          "id": "gpt-6-sol",
-          "name": "GPT 6 Sol",
-          "reasoning": true,
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "id": "openrouter/openrouter/free",
           "input": [
             "text",
             "image"
           ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
+          "maxTokens": 8000,
+          "name": "Free Models Router · OpenRouter",
+          "reasoning": true
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0.02,
+            "output": 0.15
+          },
+          "id": "openrouter/qwen/qwen4-35b-a3b",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 65536,
+          "name": "Qwen4 35B-A3B · OpenRouter",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": null,
+            "minimal": null,
+            "off": "none",
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.07125,
+            "cacheWrite": 1.78125,
+            "input": 1.425,
+            "output": 4.275
+          },
+          "id": "openrouter/qwen/qwen4-max",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 131072,
+          "name": "Qwen4 Max · OpenRouter",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": null,
+            "minimal": null,
+            "off": "none",
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.25,
+            "cacheWrite": 2.5,
+            "input": 2,
+            "output": 6
+          },
+          "id": "openrouter/qwen/qwen3.8-max-0902",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 131072,
+          "name": "Qwen3.8 Max 0902 · OpenRouter",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": "medium",
+            "minimal": "minimal",
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.075,
+            "cacheWrite": 0,
+            "input": 1.5,
+            "output": 7.5
+          },
+          "id": "agy-tui/gemini-helium",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 65536,
+          "name": "Gemini Helium · Antigravity (agy TUI)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "id": "workbuddy-ai/hy4.1-flash",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 64000,
+          "name": "Hy4.1 flash · WorkBuddy AI",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": null,
+            "max": null,
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.003,
+            "cacheWrite": 0,
+            "input": 0.15,
+            "output": 0.6
+          },
+          "id": "workbuddy-ai/deepseek-v4.1-flash",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 256000,
+          "name": "DeepSeek V4.1 Flash · WorkBuddy AI",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": null,
+            "minimal": null,
+            "off": "none",
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.03436,
+            "cacheWrite": 0,
+            "input": 0.11952,
+            "output": 0.41831
+          },
+          "id": "workbuddy-ai/glm-5.3-flash",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 131072,
+          "name": "GLM-5.3-Flash · WorkBuddy AI",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.006,
+            "cacheWrite": 0.3,
+            "input": 0.3,
+            "output": 1.2
+          },
+          "id": "workbuddy-ai/kimi-k3.2-flash",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 128000,
+          "name": "Kimi K3.2 Flash · WorkBuddy AI",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.071,
+            "cacheWrite": 1.767,
+            "input": 1.413,
+            "output": 4.24
+          },
+          "id": "workbuddy-ai/qwen4-max",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 128000,
+          "name": "Qwen4 Max · WorkBuddy AI",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "id": "qoder/qmodel_latest",
+          "input": [
+            "text",
+            "image"
+          ],
+          "name": "Qwen4-Max · Qoder",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": null,
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "id": "qoder/qmodel_38max",
+          "input": [
+            "text",
+            "image"
+          ],
+          "name": "Qwen3.8-Max · Qoder",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": null,
+            "low": "low",
+            "max": null,
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "id": "qoder/gfmodel",
+          "input": [
+            "text",
+            "image"
+          ],
+          "name": "GLM-5.3-Flash · Qoder",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": null,
+            "max": "max",
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "id": "qoder/kmodel",
+          "input": [
+            "text",
+            "image"
+          ],
+          "name": "Kimi-K3.2-Flash · Qoder",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "id": "qoder/dfmodel",
+          "input": [
+            "text",
+            "image"
+          ],
+          "name": "DeepSeek-Flash · Qoder",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": null,
+            "minimal": null,
+            "off": null,
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "id": "qoder/mmodel_latest",
+          "input": [
+            "text",
+            "image"
+          ],
+          "name": "MiniMax-M4 · Qoder",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.03436,
+            "cacheWrite": 0,
+            "input": 0.11952,
+            "output": 0.41831
+          },
+          "id": "raccoon/sn-glm-5-3-flash",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 100000,
+          "name": "GLM-5.3-Flash · 商汤小浣熊",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": "minimal",
+            "off": null,
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.05,
+            "cacheWrite": 0,
+            "input": 0.8,
+            "output": 3.1
+          },
+          "id": "raccoon/sn-minimax-m4",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 100000,
+          "name": "MiniMax-M4 · 商汤小浣熊",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": "minimal",
+            "off": null,
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.006,
+            "cacheWrite": 0.3,
+            "input": 0.3,
+            "output": 1.2
+          },
+          "id": "raccoon/sn-kimi-k3-2-flash",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 100000,
+          "name": "Kimi-K3.2-Flash · 商汤小浣熊",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": "minimal",
+            "off": null,
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.071,
+            "cacheWrite": 1.767,
+            "input": 1.413,
+            "output": 4.24
+          },
+          "id": "raccoon/sn-qwen4-max",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 100000,
+          "name": "Qwen4-Max · 商汤小浣熊",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": "minimal",
+            "off": null,
+            "xhigh": null
+          }
+        },
+        {
+          "contextWindow": 256000,
+          "cost": {
+            "cacheRead": 0.003,
+            "cacheWrite": 0,
+            "input": 0.15,
+            "output": 0.6
+          },
+          "id": "raccoon/sn-deepseek-v4-1-flash-1214",
+          "input": [
+            "text",
+            "image"
+          ],
+          "maxTokens": 100000,
+          "name": "DeepSeek-V4.1-Flash-1214 · 商汤小浣熊",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": "minimal",
+            "off": null,
+            "xhigh": null
+          }
         }
       ],
-      "compat": {
-        "supportsStore": false
-      }
-    },
-    "modelflare-2": {
-      "name": "ModelFlare（账号 2）",
-      "baseUrl": "https://modelflare.dev/v1",
-      "api": "openai-completions",
-      "apiKey": "placeholder",
-      "models": [
-        {
-          "id": "gpt-5.5",
-          "name": "GPT 5.5",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.6-sol",
-          "name": "GPT 5.6 Sol",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.6-terra",
-          "name": "GPT 5.6 Terra",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-6-astra",
-          "name": "GPT 6 Astra",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        }
-      ]
-    },
-    "modelflare-3": {
-      "name": "ModelFlare（账号 3）",
-      "baseUrl": "https://modelflare.dev/v1",
-      "api": "openai-completions",
-      "apiKey": "placeholder",
-      "models": [
-        {
-          "id": "codex-auto-review",
-          "name": "Codex Auto Review",
-          "reasoning": true,
-          "input": [
-            "text"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.5",
-          "name": "GPT 5.5",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.6-sol",
-          "name": "GPT 5.6 Sol",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.6-terra",
-          "name": "GPT 5.6 Terra",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-6-astra",
-          "name": "GPT 6 Astra",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        }
-      ]
-    },
-    "modelflare-1": {
-      "name": "ModelFlare（账号 1）",
-      "baseUrl": "https://modelflare.dev/v1",
-      "api": "openai-completions",
-      "apiKey": "placeholder",
-      "models": [
-        {
-          "id": "codex-auto-review",
-          "name": "Codex Auto Review",
-          "reasoning": true,
-          "input": [
-            "text"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.5",
-          "name": "GPT 5.5",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.6-sol",
-          "name": "GPT 5.6 Sol",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.6-terra",
-          "name": "GPT 5.6 Terra",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-6-astra",
-          "name": "GPT 6 Astra",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        }
-      ]
-    },
-    "modelflare-4": {
-      "name": "ModelFlare（账号 4）",
-      "baseUrl": "https://modelflare.dev/v1",
-      "api": "openai-completions",
-      "apiKey": "placeholder",
-      "models": [
-        {
-          "id": "codex-auto-review",
-          "name": "Codex Auto Review",
-          "reasoning": true,
-          "input": [
-            "text"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.5",
-          "name": "GPT 5.5",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.6-sol",
-          "name": "GPT 5.6 Sol",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-5.6-terra",
-          "name": "GPT 5.6 Terra",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        },
-        {
-          "id": "gpt-6-astra",
-          "name": "GPT 6 Astra",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 272000,
-          "maxTokens": 128000
-        }
-      ]
+      "name": "magpie"
     }
   }
 }

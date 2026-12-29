@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.10.0",
+  "lastChangelogVersion": "1.12.0",
   "theme": "dark",
   "quietStartup": false,
   "packages": [
@@ -16,18 +16,25 @@
     "npm:@narumitw/pi-goal",
     "npm:pi-hermes-memory"
   ],
-  "defaultProvider": "openrouter",
-  "defaultModel": "deepseek/deepseek-v4.1-flash-1214",
+  "defaultProvider": "magpie",
+  "defaultModel": "auto/gpt-6.3-astra",
   "defaultThinkingLevel": "xhigh",
   "hideThinkingBlock": true,
-  "extensions": [],
+  "extensions": [
+    "-extensions/openrouter-cn/index.ts"
+  ],
+  "enabledModels": [
+    "magpie/**",
+    "magpie/qoder/qmodel_latest",
+    "magpie/auto/gpt-6.3-astra"
+  ],
   "deviceId": "4768baee-74fc-4a05-86e1-1cb0cedf1c31",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.1",
-    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.67.2",
-    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.58.1"
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.9.0",
+    "{\"source\":\"npm:@narumitw/pi-btw\",\"scope\":\"user\"}": "0.68.1",
+    "{\"source\":\"npm:@narumitw/pi-goal\",\"scope\":\"user\"}": "0.59.0"
   },
   "subagents": {
     "maxActiveAsyncRunsPerSession": 4,

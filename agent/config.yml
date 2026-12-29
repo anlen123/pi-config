@@ -1,5 +1,5 @@
-defaultProvider: deepseek
-defaultModel: deepseek-flash
+defaultProvider: magpie
+defaultModel: 8w8/gpt-6.3-astra
 defaultThinkingLevel: high
 quietStartup: false
 hideThinkingBlock: true
