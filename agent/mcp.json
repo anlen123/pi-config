@@ -1,11 +1,97 @@
 {
   "mcpServers": {
+    "excalidraw": {
+      "command": "/usr/sbin/node",
+      "args": [
+        "/root/.local/share/pi-mcp/excalidraw/node_modules/mcp-excalidraw-server/dist/bin.js"
+      ],
+      "env": {
+        "EXPRESS_SERVER_URL": "http://127.0.0.1:3000",
+        "ENABLE_CANVAS_SYNC": "true",
+        "HOST": "127.0.0.1",
+        "PORT": "3000",
+        "EXCALIDRAW_EXPORT_DIR": "/root/.local/share/pi-mcp/excalidraw/exports"
+      },
+      "cwd": "/root/.local/share/pi-mcp/excalidraw/exports",
+      "exposure": "codemode",
+      "description": "Excalidraw canvas: draw and edit diagrams, inspect scenes, render PNG/SVG, export Excalidraw files.",
+      "enabled": false
+    },
+    "dataland-mcp-test": {
+      "enabled": false,
+      "description": "mcp网关测试环境",
+      "args": [
+        "-y",
+        "--registry",
+        "http://admin.npm.oppoer.me/",
+        "@4a/siam-cli@latest",
+        "mcp",
+        "--profile",
+        "test",
+        "--gateway-url",
+        "http://oppocloud-mcp-test.wanyol.com/mcp-proxy/dataland_mcp/mcp"
+      ],
+      "command": "npx"
+    },
     "dataland-mcp": {
-      "type": "http",
-      "url": "http://oppocloud-mcp.oppoer.me/mcp-proxy/dataland-mcp/mcp",
+      "enabled": false,
+      "description": "mcp网关正式环境",
+      "args": [
+        "--allow-remote=root",
+        "-y",
+        "--registry",
+        "http://admin.npm.oppoer.me/",
+        "@4a/siam-cli@latest",
+        "mcp",
+        "--gateway-url",
+        "http://oppocloud-mcp.oppoer.me/mcp-proxy/dataland-mcp/mcp"
+      ],
+      "command": "npx"
+    },
+    "dataland-mcp-pre": {
+      "enabled": false,
+      "description": "mcp网关正式环境，但走预发的mcp服务",
+      "args": [
+        "--allow-remote=root",
+        "-y",
+        "--registry",
+        "http://admin.npm.oppoer.me/",
+        "@4a/siam-cli@latest",
+        "mcp",
+        "--gateway-url",
+        "http://oppocloud-mcp.oppoer.me/mcp-proxy/dataland-mcp-test/mcp"
+      ],
+      "command": "npx"
+    },
+    "dataland-gateway": {
+      "enabled": false,
+      "description": "mcp-gateway直连",
+      "type": "streamable-http",
+      "url": "https://mcp-gateway.oppoer.me/servers/dataland/mcp/",
       "headers": {
-        "authorization": "<DATALAND_MCP_AUTHORIZATION>"
+        "app_key": "<DATALAND_APP_KEY>"
       }
+    },
+    "dataland-dl": {
+      "enabled": false,
+      "description": "mcp服务器直连",
+      "type": "streamable-http",
+      "url": "https://dl.oppoer.me/dataland-mcp",
+      "headers": {
+        "app_key": "<DATALAND_APP_KEY>"
+      }
+    },
+    "shimo-mcp-personal": {
+      "args": [
+        "-y",
+        "--registry",
+        "http://admin.npm.oppoer.me/",
+        "@4a/siam-cli@latest",
+        "mcp",
+        "--gateway-url",
+        "http://oppocloud-mcp.oppoer.me/mcp-proxy/shimo-mcp-personal/mcp"
+      ],
+      "command": "npx"
     }
   }
 }

@@ -1,7 +1,29 @@
 {
   "mcpServers": {
-    "hindsight": {
-      "url": "http://127.0.0.1:8888/mcp/pi/",
+    "excalidraw": {
+      "command": "/usr/sbin/node",
+      "args": [
+        "/root/.local/share/pi-mcp/excalidraw/node_modules/mcp-excalidraw-server/dist/bin.js"
+      ],
+      "env": {
+        "EXPRESS_SERVER_URL": "http://127.0.0.1:3000",
+        "ENABLE_CANVAS_SYNC": "true",
+        "HOST": "127.0.0.1",
+        "PORT": "3000",
+        "EXCALIDRAW_DATA_DIR": "/root/.local/share/pi-mcp/excalidraw/data",
+        "EXCALIDRAW_EXPORT_DIR": "/root/.local/share/pi-mcp/excalidraw/exports"
+      },
+      "cwd": "/root/.local/share/pi-mcp/excalidraw/exports",
+      "description": "Excalidraw canvas: draw and edit diagrams, inspect scenes, render PNG/SVG, export Excalidraw files.",
+      "directTools": false
+    },
+    "dataland-mcp": {
+      "url": "http://dl.oppoer.me/dataland-mcp",
+      "headers": {
+        "app_key": "<DATALAND_APP_KEY>"
+      },
+      "description": "本地 DataLand MCP，走旧 app_key（工号）兜底通道，用于验证认证链路。",
+      "requestTimeoutMs": 120000,
       "directTools": true
     }
   }
