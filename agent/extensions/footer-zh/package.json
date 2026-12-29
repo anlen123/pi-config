@@ -1,0 +1,11 @@
+{
+  "name": "pi-footer-zh-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "把 Pi 底部状态栏的英文缩写与状态文本改为中文显示",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./index.ts"] },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
+  "scripts": { "test": "node --test test.mjs" }
+}
