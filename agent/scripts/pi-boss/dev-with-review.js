@@ -2,7 +2,7 @@
 // 用法：
 //   subagent({ workflow: "/root/.pi/agent/scripts/pi-boss/dev-with-review.js",
 //              args: { task: "...", cwd: "/repo", testCmd: "pytest -q" } })
-// args: { task(必填), cwd?, testCmd? }
+// args: { task(必填), cwd(独立 worktree，必填), testCmd? }
 // 说明：qoder-writer 是外部 CLI（黑盒一次性，不能追问），所以 task 必须自包含；
 //       复核用内置 reviewer（原生 Pi 子代理），它能看到真实工作目录，不受 qoder 影响。
 
@@ -11,6 +11,7 @@ if (!task) {
   throw new Error("args.task is required");
 }
 const cwd = args.cwd;
+if (!cwd || !cwd.startsWith("/")) throw new Error("请指定干净独立 worktree 的绝对路径 cwd");
 const testCmd = args.testCmd;
 
 const selftest = testCmd
@@ -22,6 +23,8 @@ const dev = await runs.run("dev", {
   cwd,
   task: [task, selftest, "命令被权限拒绝就如实说明，不要伪造输出。"].join("\n"),
 });
+
+if (!dev.ok) throw new Error(`实现失败，停止复核，请检查工作区 ${cwd} 及运行 ${dev.runId}`);
 
 const review = await runs.run("review", {
   agent: "reviewer",

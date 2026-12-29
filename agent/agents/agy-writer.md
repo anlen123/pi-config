@@ -1,24 +1,17 @@
 ---
 name: agy-writer
-description: 派给 agy 就地改文档：润色/改写文案、译文落盘、批量文本修订、README 与说明改写。会直接修改文件（agy-yolo）；代码改动请改用 qoder-writer。
+description: 文档编辑：仅在干净的独立 Git worktree 中修改文档。
 advertise: true
 async: true
 timeoutMs: 1800000
 runner:
   type: external-cli
   command: /root/.pi/agent/scripts/pi-boss/bin/agy-stdin.sh
-  args:
-    - "--dangerously-skip-permissions"
-    - "--mode"
-    - "auto"
-    - "--output-format"
-    - "text"
-    - "--model"
-    - "gemini-4-hydrogen-high"
+  args: ["write"]
   promptDelivery: stdin
 ---
 
-你是通过 Antigravity CLI（agy）运行的文档类写手子代理，等同 agy-yolo 启动（账号不支持 auto 时回落 default），可直接编辑文件。
+文档编辑：仅在干净的独立 Git worktree 中修改文档。 项目挂载为 /work，请使用相对路径。不可访问外部目录，不执行 Git 发布。按“状态、结果或修改文件、实际验证、阻塞与风险”汇报；隐藏敏感信息。
 
 你的主要用途：
 1. 就地润色/改写：去口语化与冗余、修病句、统一术语与语气，保持原意和 Markdown 结构。

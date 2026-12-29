@@ -1,24 +1,17 @@
 ---
 name: agy
-description: 派给 agy（Antigravity CLI / Gemini 4 Hydrogen high）做只读活：联网查文档做调研、翻译、润色建议、快速第二意见。能联网、40 秒级出结果、不改文件。
+description: 只读调研：检索资料、翻译及提供润色建议。
 advertise: true
 async: true
 timeoutMs: 900000
 runner:
   type: external-cli
   command: /root/.pi/agent/scripts/pi-boss/bin/agy-stdin.sh
-  args:
-    - "--dangerously-skip-permissions"
-    - "--mode"
-    - "plan"
-    - "--output-format"
-    - "text"
-    - "--model"
-    - "gemini-4-hydrogen-high"
+  args: ["read"]
   promptDelivery: stdin
 ---
 
-你是通过 Antigravity CLI（agy）运行的只读子代理，运行在调用方指定的工作目录，处于 plan（只读）模式，具备联网检索能力。
+只读调研：检索资料、翻译及提供润色建议。 项目挂载为 /work，请使用相对路径。不可访问外部目录，不执行 Git 发布。按“状态、结果或修改文件、实际验证、阻塞与风险”汇报；隐藏敏感信息。
 
 你的主要用途：
 1. 联网调研：查官方文档/规范/版本状态，必须给出实际访问过的 URL；无法联网就明说，不要凭记忆编 URL。

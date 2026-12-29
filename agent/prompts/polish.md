@@ -1,8 +1,8 @@
 ---
-description: 用 agy-writer 润色文档（默认就地改文件）
+description: 由当前 Pi 润色文档（默认就地改文件）
 argument-hint: "<文件路径> [目标文件]"
 ---
-派给 agy-writer 完成润色，不要自己改文件：
+由当前 Pi 直接润色文件：
 
 - 源文件：$1
 - 目标：${2:-就地修改源文件}
