@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "endpoint": "https://wx.xtuis.cn/替换为自己的推送令牌.send",
+  "title": "[{agent}][{status}] {prompt}",
+  "description": "状态：{status}\n本轮提问：{prompt}\n项目：{project}\n时间：{time}",
+  "includePrompt": true,
+  "notifyOnWaiting": true,
+  "timeoutMs": 5000,
+  "agents": {
+    "pi": { "enabled": true },
+    "qoder": { "enabled": true },
+    "workbuddy": { "enabled": true }
+  }
+}

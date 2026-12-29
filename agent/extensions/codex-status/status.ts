@@ -1,10 +1,14 @@
 import { Buffer } from "node:buffer";
 import type { SessionEntry } from "@earendil-works/pi-coding-agent";
 
+export const FIVE_HOUR_SECONDS = 5 * 60 * 60;
 export const WEEK_SECONDS = 7 * 24 * 60 * 60;
+export const QUOTA_WINDOWS = ["fiveHour", "weekly"] as const;
+export type QuotaWindow = typeof QUOTA_WINDOWS[number];
+export type Quotas = Partial<Record<QuotaWindow, Quota>>;
 export const USAGE_URL = "https://chatgpt.com/backend-api/wham/usage";
 
-export interface WeeklyQuota {
+export interface Quota {
 	remaining: number;
 	resetAt?: number;
 }
@@ -21,27 +25,29 @@ function finite(value: unknown): number | undefined {
 	return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
-function quota(used: number, resetAt?: number): WeeklyQuota {
-	return { remaining: Math.max(0, Math.min(100, 100 - used)), resetAt };
+/** A weekly-only plan can put its week in the primary slot. Match by duration, not position. */
+function addWindow(quotas: Quotas, seconds: number | undefined, used: number | undefined, resetAt: number | undefined) {
+	const key = seconds === FIVE_HOUR_SECONDS ? "fiveHour" : seconds === WEEK_SECONDS ? "weekly" : undefined;
+	if (!key || used === undefined) return;
+	quotas[key] ??= {
+		remaining: Math.max(0, Math.min(100, 100 - used)),
+		resetAt: resetAt !== undefined && resetAt > 0 ? resetAt * 1000 : undefined,
+	};
 }
 
-/** Weekly-only plans can put the weekly bucket in primary_window. */
-export function parseWeeklyQuota(data: unknown): WeeklyQuota | undefined {
+export function parseQuotas(data: unknown): Quotas {
+	const quotas: Quotas = {};
 	const rateLimit = object(object(data)?.rate_limit);
-	if (!rateLimit) return undefined;
 	for (const key of ["primary_window", "secondary_window"]) {
-		const window = object(rateLimit[key]);
-		if (!window || finite(window.limit_window_seconds) !== WEEK_SECONDS) continue;
-		const used = finite(window.used_percent);
-		if (used === undefined) continue;
-		const resetAt = finite(window.reset_at);
-		return quota(used, resetAt !== undefined && resetAt > 0 ? resetAt * 1000 : undefined);
+		const window = object(rateLimit?.[key]);
+		if (window) addWindow(quotas, finite(window.limit_window_seconds), finite(window.used_percent), finite(window.reset_at));
 	}
-	return undefined;
+	return quotas;
 }
 
 /** Avoid extra polling when a Codex HTTP response already carries quota data. */
-export function parseWeeklyHeaders(headers: Record<string, string>): WeeklyQuota | undefined {
+export function parseQuotaHeaders(headers: Record<string, string>): Quotas {
+	const quotas: Quotas = {};
 	const normalized = new Map(Object.entries(headers).map(([key, value]) => [key.toLowerCase(), value]));
 	const number = (key: string): number | undefined => {
 		const value = normalized.get(key);
@@ -51,13 +57,10 @@ export function parseWeeklyHeaders(headers: Record<string, string>): WeeklyQuota
 	};
 	for (const bucket of ["primary", "secondary"]) {
 		const prefix = `x-codex-${bucket}`;
-		if (number(`${prefix}-window-minutes`) !== WEEK_SECONDS / 60) continue;
-		const used = number(`${prefix}-used-percent`);
-		if (used === undefined) continue;
-		const resetAt = number(`${prefix}-reset-at`);
-		return quota(used, resetAt !== undefined && resetAt > 0 ? resetAt * 1000 : undefined);
+		const minutes = number(`${prefix}-window-minutes`);
+		if (minutes !== undefined) addWindow(quotas, minutes * 60, number(`${prefix}-used-percent`), number(`${prefix}-reset-at`));
 	}
-	return undefined;
+	return quotas;
 }
 
 /** Decode only the account claim; credentials never get logged or persisted. */
@@ -95,7 +98,7 @@ export function countSessionTokens(entries: readonly SessionEntry[]): number {
 }
 
 /** Absolute percentage-point consumption, not a percentage of the starting balance. */
-export function quotaConsumed(before: WeeklyQuota | undefined, after: WeeklyQuota | undefined, observedAt = Date.now()): number | undefined {
+export function quotaConsumed(before: Quota | undefined, after: Quota | undefined, observedAt = Date.now()): number | undefined {
 	if (!before || !after) return undefined;
 	if (before.resetAt !== undefined && before.resetAt <= observedAt) return undefined;
 	if (after.resetAt !== undefined && after.resetAt <= observedAt) return undefined;

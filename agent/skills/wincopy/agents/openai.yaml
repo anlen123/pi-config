@@ -1,0 +1,4 @@
+interface:
+  display_name: "复制到 Windows 剪贴板"
+  short_description: "从 WSL 将文本、文件内容或命令输出复制到 Windows 剪贴板"
+  default_prompt: "请用 $wincopy 将上一条回复中的代码复制到 Windows 剪贴板。"

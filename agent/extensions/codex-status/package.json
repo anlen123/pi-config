@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "显示 Codex 周剩余额度、累计 Token 和每次完整对话消耗",
+  "description": "显示 Codex 5 小时和周剩余额度、累计 Token 和每次完整对话消耗",
   "keywords": ["pi-package"],
   "pi": { "extensions": ["./index.ts"] },
   "peerDependencies": {

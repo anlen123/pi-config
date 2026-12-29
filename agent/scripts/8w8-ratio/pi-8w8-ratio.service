@@ -1,0 +1,14 @@
+[Unit]
+Description=Refresh 8w8 group ratios in Pi model names
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /root/.pi/agent/scripts/8w8-ratio/refresh.py
+TimeoutStartSec=45
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/root/.pi/agent
+PrivateTmp=yes

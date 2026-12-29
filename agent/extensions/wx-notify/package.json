@@ -1,0 +1,10 @@
+{
+  "name": "agent-wx-notify",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Pi、Qoder 与 WorkBuddy 会话完成和等待选择微信通知（GET）",
+  "engines": { "node": ">=20" },
+  "pi": { "extensions": ["./index.js"] },
+  "scripts": { "test": "node --test test/*.test.mjs" }
+}

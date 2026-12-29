@@ -5,26 +5,37 @@ import {
 	countSessionTokens,
 	formatPercent,
 	formatTokens,
-	parseWeeklyHeaders,
-	parseWeeklyQuota,
+	parseQuotaHeaders,
+	parseQuotas,
+	QUOTA_WINDOWS,
 	quotaConsumed,
 	USAGE_URL,
-	type WeeklyQuota,
+	type Quota,
+	type Quotas,
+	type QuotaWindow,
 } from "./status.ts";
 
+import { readFileSync, watchFile, unwatchFile } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
 const PROVIDER = "openai-codex";
+const ratioTag = (name?: string) => name?.match(/\[\d+(?:\.\d+)?×\]$/u)?.[0];
 const POLL_MS = 60_000;
 const TIMEOUT_MS = 12_000;
 const REPAINT_KEY = "codex-status-refresh";
 
+type Samples = Partial<Record<QuotaWindow, Quota & { updatedAt: number; stale?: boolean }>>;
+type Layout = "full" | "compact" | "brief";
+
 interface DialogueBaseline {
 	tokens: number;
-	quota?: WeeklyQuota;
+	quotas: Quotas;
 }
 
 interface DialogueSummary {
 	tokens: number;
-	percent?: number;
+	percent: Partial<Record<QuotaWindow, number>>;
 }
 
 /** Auth resolution is not cancellable through ModelRegistry, so bound our wait too. */
@@ -43,15 +54,15 @@ function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
 /** Append to the existing model line without replacing Pi's footer or other statuses. */
 export default function codexStatus(pi: ExtensionAPI) {
 	let context: ExtensionContext | undefined;
-	let weekly: WeeklyQuota | undefined;
-	let updatedAt = 0;
+	let samples: Samples = {};
 	let lastAttempt = 0;
 	let problem: string | undefined;
 	let timer: ReturnType<typeof setInterval> | undefined;
 	let controller: AbortController | undefined;
 	let pending: Promise<void> | undefined;
 	let revision = 0;
-	let quotaVersion = 0;
+	let ratio: string | undefined;
+	let stopWatching: (() => void) | undefined;
 	let restoreFooter: (() => void) | undefined;
 	let tokenCache: { sessionId: string; leafId: string | null; tokens: number } | undefined;
 	let activeDialogue: DialogueBaseline | undefined;
@@ -72,40 +83,78 @@ export default function codexStatus(pi: ExtensionAPI) {
 		return tokenCache.tokens;
 	}
 
-	function quotaText(compact = false) {
-		const expired = weekly?.resetAt !== undefined && Date.now() >= weekly.resetAt;
-		const stale = Boolean(problem) || expired || (updatedAt > 0 && Date.now() - updatedAt > POLL_MS * 3);
-		let value = "--";
-		if (weekly && !expired) value = `${formatPercent(weekly.remaining)}%${stale ? "~" : ""}`;
-		const delta = lastDialogue ? `（${lastDialogue.percent === undefined ? "--" : `${formatPercent(lastDialogue.percent)}%`}）` : "";
-		return `${compact ? "周" : "周剩余 "}${value}${delta}`;
+	function updateSamples(quotas: Quotas, pollStart?: Samples) {
+		for (const key of QUOTA_WINDOWS) {
+			const current = samples[key];
+			// A header may have updated just one window while the poll was in flight.
+			if (pollStart && current !== pollStart[key]) continue;
+			const quota = quotas[key];
+			if (quota) samples[key] = { ...quota, updatedAt: Date.now() };
+			else if (pollStart && current) samples[key] = { ...current, stale: true };
+		}
 	}
 
-	function tokenText(total: string, compact = false) {
-		const delta = lastDialogue ? `（${formatTokens(lastDialogue.tokens)}）` : "";
-		return `${compact ? "T" : "Token"} ${total}${delta}`;
+	function freshQuota(key: QuotaWindow) {
+		const sample = samples[key];
+		return sample && !sample.stale && Date.now() - sample.updatedAt <= POLL_MS * 3 ? sample : undefined;
+	}
+
+	function quotaText(key: QuotaWindow, layout: Layout = "full", theme?: Theme) {
+		const label = key === "fiveHour" ? "5h" : "周";
+		const sample = samples[key];
+		const expired = sample?.resetAt !== undefined && Date.now() >= sample.resetAt;
+		const fresh = freshQuota(key);
+		let value = "--";
+		let color: "dim" | "error" | "warning" | "success" = "dim";
+		if (sample && !expired) {
+			value = `${formatPercent(sample.remaining)}%${fresh ? "" : "~"}`;
+			if (fresh) color = sample.remaining <= 10 ? "error" : sample.remaining <= 25 ? "warning" : "success";
+		}
+		if (sample && lastDialogue && layout !== "brief") {
+			const delta = lastDialogue.percent[key];
+			value += `（${delta === undefined ? "--" : `${formatPercent(delta)}%`}）`;
+		}
+		const text = `${label}${layout === "full" ? "剩余 " : " "}${value}`;
+		return theme ? theme.fg(color, text) : text;
+	}
+
+	function suffixText(theme: Theme, total: string, layout: Layout) {
+		const quotas = QUOTA_WINDOWS.map((key) => quotaText(key, layout, theme));
+		const delta = lastDialogue && layout !== "brief" ? `（${formatTokens(lastDialogue.tokens)}）` : "";
+		const count = theme.fg("dim", `${layout === "full" ? "Token" : "T"} ${total}${delta}`);
+		return ` · ${quotas.join(" · ")} · ${count}`;
 	}
 
 	function decorateFooter() {
 		if (restoreFooter) return;
 		const original = FooterComponent.prototype.render;
 		const decorated = function (this: FooterComponent, width: number): string[] {
-			const lines = original.call(this, width);
+			const lines = [...original.call(this, width)];
 			const ctx = context;
-			if (!ctx || ctx.model?.provider !== PROVIDER || lines.length < 2 || width < 1) return lines;
+			if (!ctx?.model || lines.length < 2 || width < 1) return lines;
+			if (ctx.model.provider !== PROVIDER) {
+				if (!ratio || !["8w8", "8w8-welfare"].includes(ctx.model.provider)) return lines;
+				const suffix = ctx.ui.theme.fg("accent", ratio);
+				const room = width - visibleWidth(suffix) - 1;
+				const reduced = room > 0 ? original.call(this, room)[1] : "";
+				if (reduced.includes(ctx.model.id)) {
+					lines[1] = reduced + " " + suffix;
+				} else {
+					const model = room > 0 ? truncateToWidth(ctx.model.id, room, "…") + " " : "";
+					const right = truncateToWidth(model + suffix, width, "");
+					const leftRoom = width - visibleWidth(right);
+					const left = leftRoom > 2 ? truncateToWidth(lines[1].split(/ {2,}/)[0], leftRoom - 2, "…") : "";
+					lines[1] = left + " ".repeat(Math.max(0, leftRoom - visibleWidth(left))) + right;
+				}
+				return lines;
+			}
 
 			const total = formatTokens(tokens(ctx));
-			const theme: Theme = ctx.ui.theme;
-			let color: "dim" | "error" | "warning" | "success" = "dim";
-			if (!problem && weekly && (weekly.resetAt === undefined || Date.now() < weekly.resetAt)) {
-				if (weekly.remaining <= 10) color = "error";
-				else if (weekly.remaining <= 25) color = "warning";
-				else color = "success";
-			}
-			let suffix = ` · ${theme.fg(color, quotaText())} · ${theme.fg("dim", tokenText(total))}`;
-			if (visibleWidth(suffix) + visibleWidth(ctx.model.id) + 2 > width) {
-				suffix = ` · ${theme.fg(color, quotaText(true))} · ${theme.fg("dim", tokenText(total, true))}`;
-			}
+			const theme = ctx.ui.theme;
+			const suffixRoom = width - visibleWidth(ctx.model.id) - 2;
+			let suffix = suffixText(theme, total, "full");
+			if (visibleWidth(suffix) > suffixRoom) suffix = suffixText(theme, total, "compact");
+			if (lastDialogue && visibleWidth(suffix) > suffixRoom) suffix = suffixText(theme, total, "brief");
 
 			const available = Math.max(0, width - visibleWidth(suffix));
 			const reduced = available > 0 ? original.call(this, available)[1] : "";
@@ -150,7 +199,7 @@ export default function codexStatus(pi: ExtensionAPI) {
 		if (!force && Date.now() - lastAttempt < POLL_MS) return;
 		lastAttempt = Date.now();
 		const currentRevision = revision;
-		const currentQuotaVersion = quotaVersion;
+		const pollStart = { ...samples };
 		const abort = new AbortController();
 		controller = abort;
 		const timeout = setTimeout(() => abort.abort(), TIMEOUT_MS);
@@ -177,16 +226,14 @@ export default function codexStatus(pi: ExtensionAPI) {
 					await response.body?.cancel();
 					throw new Error(`额度接口 HTTP ${response.status}`);
 				}
-				const quota = parseWeeklyQuota(await response.json());
-				if (!quota) throw new Error("接口未返回周额度");
-				// A provider response received during polling is a newer observation.
-				if (revision !== currentRevision || quotaVersion !== currentQuotaVersion) return;
-				weekly = quota;
-				updatedAt = Date.now();
+				const quotas = parseQuotas(await response.json());
+				if (!quotas.fiveHour && !quotas.weekly) throw new Error("接口未返回 5 小时或周额度");
+				if (revision !== currentRevision) return;
+				updateSamples(quotas, pollStart);
 				problem = undefined;
-				quotaVersion++;
 			} catch (error) {
-				if (revision !== currentRevision || quotaVersion !== currentQuotaVersion) return;
+				if (revision !== currentRevision) return;
+				updateSamples({}, pollStart);
 				// Never surface arbitrary network errors that might contain credentials.
 				if (abort.signal.aborted) problem = "额度查询超时";
 				else if (error instanceof Error && /^(需要|未获取到|无法识别|额度接口 HTTP|接口未返回)/.test(error.message)) problem = error.message;
@@ -209,15 +256,14 @@ export default function codexStatus(pi: ExtensionAPI) {
 
 	async function startDialogue(ctx: ExtensionContext) {
 		if (!context || ctx.model?.provider !== PROVIDER || activeDialogue) return;
-		const baseline: DialogueBaseline = { tokens: tokens(ctx) };
+		const baseline: DialogueBaseline = { tokens: tokens(ctx), quotas: {} };
 		activeDialogue = baseline;
 		const startedRevision = revision;
 		// These start events are awaited by Pi: sample quota before the first
 		// model request. Repeated agent_start events from retries keep this baseline.
 		await refresh(true);
-		if (revision === startedRevision && activeDialogue === baseline && !problem && weekly) {
-			baseline.quota = { ...weekly };
-		}
+		if (revision !== startedRevision || activeDialogue !== baseline) return;
+		for (const key of QUOTA_WINDOWS) baseline.quotas[key] = freshQuota(key);
 	}
 
 	function finishDialogue(ctx: ExtensionContext) {
@@ -225,7 +271,7 @@ export default function codexStatus(pi: ExtensionAPI) {
 		if (!context || ctx.model?.provider !== PROVIDER || !baseline) return;
 		activeDialogue = undefined;
 		tokenCache = undefined;
-		const summary: DialogueSummary = { tokens: Math.max(0, tokens(ctx) - baseline.tokens) };
+		const summary: DialogueSummary = { tokens: Math.max(0, tokens(ctx) - baseline.tokens), percent: {} };
 		lastDialogue = summary;
 		const finishedRevision = revision;
 		repaint();
@@ -233,12 +279,15 @@ export default function codexStatus(pi: ExtensionAPI) {
 		// becomes idle without waiting on another network request.
 		void refresh(true).then(() => {
 			if (revision !== finishedRevision || lastDialogue !== summary) return;
-			if (!problem) summary.percent = quotaConsumed(baseline.quota, weekly);
+			for (const key of QUOTA_WINDOWS) summary.percent[key] = quotaConsumed(baseline.quotas[key], freshQuota(key));
 			repaint();
 		});
 	}
 
 	function deactivate() {
+		stopWatching?.();
+		stopWatching = undefined;
+		ratio = undefined;
 		revision++;
 		if (timer) clearInterval(timer);
 		timer = undefined;
@@ -247,8 +296,7 @@ export default function codexStatus(pi: ExtensionAPI) {
 		pending = undefined;
 		restoreFooter?.();
 		context = undefined;
-		weekly = undefined;
-		updatedAt = 0;
+		samples = {};
 		lastAttempt = 0;
 		problem = undefined;
 		tokenCache = undefined;
@@ -267,7 +315,28 @@ export default function codexStatus(pi: ExtensionAPI) {
 			return;
 		}
 		deactivate();
-		if (!ctx.hasUI || ctx.model?.provider !== PROVIDER) return;
+		if (!ctx.hasUI || !ctx.model) return;
+		const { provider, id, name } = ctx.model;
+		if (provider === "8w8" || provider === "8w8-welfare") {
+			context = ctx;
+			ratio = ratioTag(name);
+			const file = join(process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent"), "models.json");
+			const update = () => {
+				if (context !== ctx) return;
+				try {
+					const models = JSON.parse(readFileSync(file, "utf8")).providers[provider]?.models;
+					const tag = ratioTag(models?.find((m: { id: string }) => m.id === id)?.name);
+					if (tag && tag !== ratio) { ratio = tag; repaint(); }
+				} catch { /* Keep the last valid tag while the file is unavailable. */ }
+			};
+			decorateFooter();
+			watchFile(file, { interval: 2000, persistent: false }, update);
+			stopWatching = () => unwatchFile(file, update);
+			update();
+			repaint();
+			return;
+		}
+		if (provider !== PROVIDER) return;
 		context = ctx;
 		decorateFooter();
 		repaint();
@@ -287,17 +356,15 @@ export default function codexStatus(pi: ExtensionAPI) {
 	pi.on("session_shutdown", () => deactivate());
 	pi.on("after_provider_response", (event, ctx) => {
 		if (!context || ctx.model?.provider !== PROVIDER) return;
-		const quota = parseWeeklyHeaders(event.headers);
-		if (!quota) return;
-		weekly = quota;
-		updatedAt = Date.now();
+		const quotas = parseQuotaHeaders(event.headers);
+		if (!quotas.fiveHour && !quotas.weekly) return;
+		updateSamples(quotas);
 		problem = undefined;
-		quotaVersion++;
 		repaint();
 	});
 
 	pi.registerCommand("codex-status", {
-		description: "刷新 Codex 周额度，查看本会话 Token 消耗",
+		description: "刷新 Codex 5 小时及周额度，查看本会话 Token 消耗",
 		handler: async (_args, ctx) => {
 			if (!ctx.hasUI) return;
 			if (ctx.model?.provider !== PROVIDER) {
@@ -307,7 +374,8 @@ export default function codexStatus(pi: ExtensionAPI) {
 			await refresh(true);
 			const count = tokens(ctx);
 			const delta = lastDialogue ? `；最近完成对话 Token ${lastDialogue.tokens.toLocaleString("en-US")}` : "";
-			ctx.ui.notify(`${quotaText()}；本会话 Token ${count.toLocaleString("en-US")}（输入 + 输出 + 缓存）${delta}${problem ? `；${problem}` : ""}`, problem ? "warning" : "info");
+			const quotas = QUOTA_WINDOWS.map((key) => quotaText(key)).join("；");
+			ctx.ui.notify(`${quotas}；本会话 Token ${count.toLocaleString("en-US")}（输入 + 输出 + 缓存）${delta}${problem ? `；${problem}` : ""}`, problem ? "warning" : "info");
 		},
 	});
 }

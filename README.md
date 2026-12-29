@@ -107,6 +107,7 @@
 | `dialogue-timer` | 显示每次完整对话耗时 `m:ss` | 自动显示 |
 | `footer-zh` | 底部状态栏统计缩写与状态文本中文化 | 自动生效 |
 | `prompt-snippets` | 提示片段开关、预览与合并发送 | `alt+k` / `/snippets` |
+| `todo-toggle` | 切换 rpiv-todo 悬浮面板显示：100 展开 / 0 隐藏 | `/todo-toggle` |
 | `vim-mode` | 输入框 Vim 编辑模式，状态持久化 | `/vim [on\|off\|status]` |
 | `wx-notify` | Pi / Qoder / WorkBuddy 会话完成或等待选择时微信通知 | 配置驱动 |
 | `win-notify.ts` | WSL 下通过 PowerShell 弹出 Windows Toast 通知 | `/win-notify [status\|on\|off\|test]` |
@@ -149,14 +150,14 @@
 
 ```bash
 cd agent/extensions
-for d in codex-status dialogue-timer footer-zh context-bar codex-quota-notify wx-notify; do
+for d in codex-status dialogue-timer footer-zh context-bar codex-quota-notify wx-notify todo-toggle; do
   (cd "$d" && npm test)
 done
 node --test vim-mode/vim-mode.test.mjs
 node --test auto-continue/auto-continue.test.mjs
 ```
 
-当前 8 个扩展共 145 项测试全部通过。各扩展 README 中还有更详细的测试说明。
+当前 9 个扩展共 148 项测试全部通过。各扩展 README 中还有更详细的测试说明。
 
 ## 敏感信息
 

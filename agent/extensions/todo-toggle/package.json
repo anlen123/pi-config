@@ -1,0 +1,11 @@
+{
+  "name": "pi-todo-toggle-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "用 /todo-toggle 在展开（100）和隐藏（0）之间切换 rpiv-todo 悬浮面板",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./index.ts"] },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
+  "scripts": { "test": "node --test test.mjs" }
+}

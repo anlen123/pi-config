@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import {
 	accountIdFromToken, countSessionTokens, formatPercent, formatTokens,
-	parseWeeklyHeaders, parseWeeklyQuota, quotaConsumed, WEEK_SECONDS,
+	parseQuotaHeaders, parseQuotas, quotaConsumed, FIVE_HOUR_SECONDS, WEEK_SECONDS,
 } from "./status.ts";
 
 const extensionDir = dirname(fileURLToPath(import.meta.url));
@@ -25,6 +25,9 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 const testResetAt = Math.floor(Date.now() / 1000) + 3600;
 const bucket = (used, seconds = WEEK_SECONDS) => ({ used_percent: used, limit_window_seconds: seconds, reset_at: testResetAt });
 const payload = (used = 1) => ({ rate_limit: { primary_window: bucket(used), secondary_window: null } });
+const dualPayload = (shortUsed, weeklyUsed) => ({
+	rate_limit: { primary_window: bucket(shortUsed, FIVE_HOUR_SECONDS), secondary_window: bucket(weeklyUsed) },
+});
 const token = `header.${Buffer.from(JSON.stringify({ "https://api.openai.com/auth": { chatgpt_account_id: "test-account" } })).toString("base64url")}.signature`;
 const usage = (input = 100, output = 20, cacheRead = 50, cacheWrite = 10) => ({ input, output, cacheRead, cacheWrite, reasoning: output, cacheWrite1h: cacheWrite, totalTokens: input + output + cacheRead + cacheWrite, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } });
 const assistant = (u = usage()) => ({ type: "message", message: { role: "assistant", usage: u, provider: "openai-codex", model: "codex-test", content: [], stopReason: "stop" } });
@@ -91,32 +94,94 @@ async function fixture(t, { provider = "openai-codex", hasUI = true, fetchImpl, 
 	return { ctx, entries, footer, footerData, session, calls, statuses, notifications, emit, originalRender, extension, repaints: () => repaints };
 }
 
-test("weekly-only plan: primary is seven days and secondary is null", () => {
-	assert.equal(parseWeeklyQuota(payload()).remaining, 99);
+test("8w8 footer tracks the selected provider and keeps the ratio on narrow screens", async (t) => {
+	const f = await fixture(t, { provider: "8w8-welfare" });
+	Object.assign(f.ctx.model, { name: "GPT 6.3 Astra [0.05×]", reasoning: false });
+	await f.emit("model_select");
+	assert.match(plain(f.footer.render(150)[1]), /codex-test \[0\.05×\]$/);
+	for (const width of [12, 24, 50, 80, 120]) {
+		const line = f.footer.render(width)[1];
+		assert.ok(visibleWidth(line) <= width);
+		assert.ok(plain(line).endsWith("[0.05×]"));
+	}
+	Object.assign(f.ctx.model, { provider: "8w8", name: "GPT 6.3 Astra [0.13×]" });
+	await f.emit("model_select");
+	assert.match(plain(f.footer.render(120)[1]), /\[0\.13×\]$/);
+	f.ctx.model.provider = "other";
+	await f.emit("model_select");
+	assert.doesNotMatch(plain(f.footer.render(120)[1]), /×/);
 });
 
-test("five-hour primary plus weekly secondary selects only weekly", () => {
-	const data = { rate_limit: { primary_window: bucket(90, 18000), secondary_window: bucket(24.5) } };
-	assert.equal(parseWeeklyQuota(data).remaining, 75.5);
+test("8w8 footer follows atomic models.json updates without model selection", async (t) => {
+	const { writeFileSync, renameSync } = await import("node:fs");
+	const dir = mkdtempSync(join(tmpdir(), "pi-rate-"));
+	const previous = process.env.PI_CODING_AGENT_DIR;
+	process.env.PI_CODING_AGENT_DIR = dir;
+	t.after(() => {
+		if (previous === undefined) delete process.env.PI_CODING_AGENT_DIR;
+		else process.env.PI_CODING_AGENT_DIR = previous;
+		rmSync(dir, { recursive: true, force: true });
+	});
+	function setRatio(tag) {
+		const models = [{ id: "codex-test", name: `Test [${tag}×]` }];
+		writeFileSync(join(dir, "new"), JSON.stringify({ providers: { "8w8": { models } } }));
+		renameSync(join(dir, "new"), join(dir, "models.json"));
+	}
+	setRatio("0.13");
+	const f = await fixture(t, { provider: "8w8" });
+	assert.ok(plain(f.footer.render(120)[1]).endsWith("[0.13×]"));
+	const count = f.repaints();
+	setRatio("0.07");
+	await new Promise(resolve => setTimeout(resolve, 2600));
+	assert.ok(plain(f.footer.render(120)[1]).endsWith("[0.07×]"));
+	assert.ok(f.repaints() > count);
+});
+
+test("weekly-only plan: primary is seven days and secondary is null", () => {
+	const quotas = parseQuotas(payload());
+	assert.equal(quotas.weekly.remaining, 99);
+	assert.equal(quotas.fiveHour, undefined);
+});
+
+test("five-hour and weekly buckets are identified by duration in either order", () => {
+	const short = bucket(90, 18000);
+	const week = bucket(24.5);
+	for (const [primary_window, secondary_window] of [[short, week], [week, short]]) {
+		const quotas = parseQuotas({ rate_limit: { primary_window, secondary_window } });
+		assert.equal(quotas.fiveHour.remaining, 10);
+		assert.equal(quotas.weekly.remaining, 75.5);
+	}
+});
+
+test("invalid, unrelated and code-review windows never supply a five-hour balance", () => {
+	for (const primary_window of [bucket(10, 3600), bucket("10", 18000), bucket(NaN, 18000), null]) {
+		const quotas = parseQuotas({ rate_limit: { primary_window }, code_review_rate_limit: { primary_window: bucket(0, 18000) } });
+		assert.deepEqual(quotas, {});
+	}
 });
 
 test("no valid weekly bucket never fabricates 0% or 100%", () => {
 	for (const data of [null, [], {}, { rate_limit: null }, { rate_limit: { primary_window: bucket(15, 18000) } }, { rate_limit: { secondary_window: { used_percent: 4 } } }, { rate_limit: { primary_window: bucket(NaN) } }, { rate_limit: { primary_window: bucket("1") } }]) {
-		assert.equal(parseWeeklyQuota(data), undefined);
+		assert.equal(parseQuotas(data).weekly, undefined);
 	}
 });
 
 test("percentages clamp and reset timestamps convert seconds to milliseconds", () => {
-	assert.equal(parseWeeklyQuota(payload(150)).remaining, 0);
-	assert.equal(parseWeeklyQuota(payload(-5)).remaining, 100);
-	assert.equal(parseWeeklyQuota({ rate_limit: { primary_window: { ...bucket(0), reset_at: 123 } } }).resetAt, 123000);
+	assert.equal(parseQuotas(payload(150)).weekly.remaining, 0);
+	assert.equal(parseQuotas(payload(-5)).weekly.remaining, 100);
+	assert.equal(parseQuotas({ rate_limit: { primary_window: { ...bucket(0), reset_at: 123 } } }).weekly.resetAt, 123000);
 });
 
 test("response headers recognize primary/secondary by duration and ignore missing numbers", () => {
-	assert.equal(parseWeeklyHeaders({ "X-Codex-Primary-Window-Minutes": "10080", "X-Codex-Primary-Used-Percent": "8.5" }).remaining, 91.5);
-	assert.equal(parseWeeklyHeaders({ "x-codex-primary-window-minutes": "300", "x-codex-primary-used-percent": "30", "x-codex-secondary-window-minutes": "10080", "x-codex-secondary-used-percent": "100" }).remaining, 0);
-	assert.equal(parseWeeklyHeaders({ "x-codex-primary-window-minutes": "10080", "x-codex-primary-used-percent": "" }), undefined);
-	assert.equal(parseWeeklyHeaders({ "x-codex-primary-used-percent": "2" }), undefined);
+	assert.equal(parseQuotaHeaders({ "X-Codex-Primary-Window-Minutes": "10080", "X-Codex-Primary-Used-Percent": "8.5" }).weekly.remaining, 91.5);
+	const quotas = parseQuotaHeaders({
+		"X-Codex-Primary-Window-Minutes": "300", "x-codex-primary-used-percent": "30", "x-codex-primary-reset-at": "123",
+		"x-codex-secondary-window-minutes": "10080", "x-codex-secondary-used-percent": "100",
+	});
+	assert.deepEqual(quotas.fiveHour, { remaining: 70, resetAt: 123000 });
+	assert.equal(quotas.weekly.remaining, 0);
+	assert.deepEqual(parseQuotaHeaders({ "x-codex-primary-window-minutes": "10080", "x-codex-primary-used-percent": "" }), {});
+	assert.deepEqual(parseQuotaHeaders({ "x-codex-primary-used-percent": "2" }), {});
 });
 
 test("account claim is decoded without requiring an auth file", () => {
@@ -147,7 +212,7 @@ test("real Pi loader and built-in footer show suffix after model while preservin
 	const rendered = f.footer.render(150);
 	assert.equal(rendered[0], base[0]);
 	assert.equal(rendered[2], base[2]);
-	assert.match(plain(rendered[1]), /codex-test • xhigh · 周剩余 99% · Token 180$/);
+	assert.match(plain(rendered[1]), /codex-test • xhigh · 5h剩余 -- · 周剩余 99% · Token 180$/);
 	assert.equal(f.statuses.size, 1);
 	assert.equal(f.calls.length, 1);
 	assert.equal(f.calls[0].url, "https://chatgpt.com/backend-api/wham/usage");
@@ -207,13 +272,35 @@ test("provider headers update quota immediately without another request", async 
 	assert.equal(f.calls.length, 1);
 });
 
+test("five-hour headers only refresh their own window, including after a failed poll", async (t) => {
+	let requests = 0;
+	const f = await fixture(t, { fetchImpl: async () => ++requests === 1 ? Response.json(dualPayload(10, 5)) : new Response(null, { status: 503 }) });
+	await f.extension.commands.get("codex-status").handler("", f.ctx);
+	assert.match(plain(f.footer.render(150)[1]), /5h剩余 90%~ · 周剩余 95%~/);
+	await f.emit("after_provider_response", { headers: { "x-codex-secondary-window-minutes": "300", "x-codex-secondary-used-percent": "12.5" } });
+	assert.match(plain(f.footer.render(150)[1]), /5h剩余 87\.5% · 周剩余 95%~/);
+	assert.equal(requests, 2);
+});
+
+test("five-hour-only responses work and an expired short window does not hide the week", async (t) => {
+	const data = dualPayload(80, 5);
+	data.rate_limit.primary_window.reset_at = 1;
+	const f = await fixture(t, { fetchImpl: async () => Response.json(data) });
+	assert.match(plain(f.footer.render(150)[1]), /5h剩余 -- · 周剩余 95%/);
+	data.rate_limit.primary_window = bucket(100, 18000);
+	data.rate_limit.secondary_window = null;
+	await f.extension.commands.get("codex-status").handler("", f.ctx);
+	assert.match(plain(f.footer.render(150)[1]), /5h剩余 0% · 周剩余 95%~/);
+	assert.equal(f.notifications.at(-1).level, "info");
+});
+
 test("newer provider headers are not overwritten by an in-flight poll", async (t) => {
 	let resolve;
 	const f = await fixture(t, { fetchImpl: async () => new Promise((done) => { resolve = done; }) });
 	await f.emit("after_provider_response", { headers: { "x-codex-primary-window-minutes": "10080", "x-codex-primary-used-percent": "30" } });
-	resolve(Response.json(payload(1)));
+	resolve(Response.json(dualPayload(25, 1)));
 	await settle();
-	assert.match(plain(f.footer.render(150)[1]), /周剩余 70%/);
+	assert.match(plain(f.footer.render(150)[1]), /5h剩余 75% · 周剩余 70%/);
 });
 
 test("switching away restores footer, switching back installs exactly one suffix", async (t) => {
@@ -221,7 +308,7 @@ test("switching away restores footer, switching back installs exactly one suffix
 	f.ctx.model.provider = "anthropic";
 	await f.emit("model_select", { model: f.ctx.model });
 	assert.equal(FooterComponent.prototype.render, f.originalRender);
-	assert.doesNotMatch(plain(f.footer.render(150)[1]), /周剩余|Token/);
+	assert.doesNotMatch(plain(f.footer.render(150)[1]), /5h剩余|周剩余|Token/);
 	f.ctx.model.provider = "openai-codex";
 	await f.emit("model_select", { model: f.ctx.model });
 	await settle();
@@ -292,7 +379,7 @@ test("a completed dialogue shows the requested full-width parentheses and exact 
 	await f.emit("agent_settled", { aborted: false });
 	await settle();
 	const rendered = plain(f.footer.render(180)[1]);
-	assert.match(rendered, /codex-test • xhigh · 周剩余 87%（3%） · Token 3\.05M（1M）$/);
+	assert.match(rendered, /codex-test • xhigh · 5h剩余 -- · 周剩余 87%（3%） · Token 3\.05M（1M）$/);
 	assert.equal(request, 3, "force refresh at start and final completion");
 	assert.equal(f.notifications.length, 0, "automatic summaries stay in the footer");
 });
@@ -378,6 +465,26 @@ test("failed ending sample must not claim a false 0% consumption", async (t) => 
 	assert.match(plain(f.footer.render(180)[1]), /90%~（--）.*Token 360（180）$/);
 });
 
+test("a five-hour reset only invalidates its own dialogue delta", async (t) => {
+	const data = dualPayload(90, 10);
+	const f = await fixture(t, { fetchImpl: async () => Response.json(data) });
+	await f.emit("before_agent_start");
+	data.rate_limit.primary_window = { ...bucket(1, 18000), reset_at: testResetAt + 18000 };
+	data.rate_limit.secondary_window = bucket(12);
+	await f.emit("agent_settled");
+	await settle();
+	assert.match(plain(f.footer.render(150)[1]), /5h剩余 99%（--） · 周剩余 88%（2%）/);
+});
+
+test("a missing short-window sample cannot produce a false zero dialogue delta", async (t) => {
+	let request = 0;
+	const f = await fixture(t, { fetchImpl: async () => Response.json(++request === 3 ? payload(12) : dualPayload(35, 10)) });
+	await f.emit("before_agent_start");
+	await f.emit("agent_settled");
+	await settle();
+	assert.match(plain(f.footer.render(150)[1]), /5h剩余 65%~（--） · 周剩余 88%（2%）/);
+});
+
 test("a dialogue spanning weekly reset does not display negative or fabricated percent", async (t) => {
 	let request = 0;
 	const f = await fixture(t, { fetchImpl: async () => {
@@ -458,7 +565,7 @@ test("old dialogue completion cannot overwrite state after reload", async (t) =>
 });
 
 test("completed-dialogue parentheses fit every width and leave other footer lines untouched", async (t) => {
-	const f = await fixture(t);
+	const f = await fixture(t, { fetchImpl: async () => Response.json(dualPayload(95, 10)) });
 	await f.emit("before_agent_start");
 	f.entries.push(assistant(usage(900_000, 100_000, 0, 0)));
 	await f.emit("agent_settled");
@@ -470,18 +577,25 @@ test("completed-dialogue parentheses fit every width and leave other footer line
 		assert.equal(rendered[2], base[2]);
 		for (const line of rendered) assert.ok(visibleWidth(line) <= width, `width=${width}: ${plain(line)}`);
 	}
-	assert.match(plain(f.footer.render(100)[1]), /codex-test.*（0%）.*（1M）$/);
+	const wide = f.footer.render(100)[1];
+	assert.match(plain(wide), /codex-test.*5h剩余 5%（0%） · 周剩余 90%（0%）.*（1M）$/);
+	assert.ok(wide.includes(theme.fg("error", "5h剩余 5%（0%）")));
+	assert.ok(wide.includes(theme.fg("success", "周剩余 90%（0%）")));
+	assert.match(plain(f.footer.render(46)[1]), /codex-test.*5h 5% · 周 90% · T 1M$/);
 });
 
 test("manual status includes precise last dialogue Token and does not recalculate its quota", async (t) => {
 	let request = 0;
-	const f = await fixture(t, { fetchImpl: async () => Response.json(payload([10, 10, 13, 15][Math.min(request++, 3)])) });
+	const responses = [dualPayload(20, 10), dualPayload(20, 10), dualPayload(27, 13), dualPayload(29, 15)];
+	const f = await fixture(t, { fetchImpl: async () => Response.json(responses[request++]) });
 	await f.emit("before_agent_start");
 	f.entries.push(assistant(usage(900_000, 100_000, 0, 0)));
 	await f.emit("agent_settled");
 	await settle();
 	await f.extension.commands.get("codex-status").handler("", f.ctx);
-	assert.match(f.notifications.at(-1).text, /85%（3%）/);
+	assert.match(plain(f.footer.render(150)[1]), /5h剩余 71%（7%） · 周剩余 85%（3%）/);
+	assert.match(f.notifications.at(-1).text, /5h剩余 71%（7%）；周剩余 85%（3%）/);
+	assert.equal(request, 4, "both windows share each request");
 	assert.match(f.notifications.at(-1).text, /最近完成对话 Token 1,000,000/);
 });
 

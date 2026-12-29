@@ -1,0 +1,13 @@
+{
+  "name": "pi-codex-quota-notify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "每分钟查询 Pi 登录的 OpenAI Codex 5 小时及周额度，5 小时额度恢复 100% 时发送微信通知",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./index.ts"] },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "scripts": { "test": "node --test test.mjs" }
+}

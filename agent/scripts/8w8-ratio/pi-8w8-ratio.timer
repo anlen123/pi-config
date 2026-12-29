@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Pi model ratios every two hours
+
+[Timer]
+OnCalendar=*-*-* 00/2:00:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

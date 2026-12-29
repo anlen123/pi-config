@@ -1,0 +1,11 @@
+{
+  "name": "pi-context-bar-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "在 Pi 状态栏追加 dsh-tui 风格的分段上下文进度条（106k/500k 21.3%）",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./index.ts"] },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
+  "scripts": { "test": "node --test test.mjs" }
+}
